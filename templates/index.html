@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDG Portal &mdash; Anonymous Report</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ── NAVBAR ─────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <span class="nav-brand">PDG<span>Portal</span></span>
+      <span class="nav-tagline">Anonymous Reporting System</span>
+    </div>
+  </nav>
+
+  <!-- ── HERO HEADER ────────────────────────────────────── -->
+  <header class="hero">
+    <div class="hero-bg-blur"></div>
+    <div class="container hero-content">
+      <span class="badge">&#128274; Confidential &amp; Anonymous</span>
+      <h1>Submit an <span class="accent">Anonymous</span> Report</h1>
+      <p class="hero-sub">
+        Your identity is never recorded. Describe the incident in detail below
+        and optionally attach supporting evidence.
+      </p>
+    </div>
+    <div class="hero-wave">
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,60 C360,120 1080,0 1440,60 L1440,120 L0,120 Z" fill="#f0f5ff"/>
+      </svg>
+    </div>
+  </header>
+
+  <!-- ── REPORT FORM ────────────────────────────────────── -->
+  <main class="section report-section">
+    <div class="container report-container">
+
+      <!-- Info strip -->
+      <div class="info-strip">
+        <div class="info-item">
+          <span class="info-icon">&#128100;</span>
+          <div>
+            <strong>No personal data required</strong>
+            <span>Your name and e-mail are never asked.</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">&#128190;</span>
+          <div>
+            <strong>Stored securely</strong>
+            <span>Reports are saved in an encrypted local database.</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <span class="info-icon">&#128206;</span>
+          <div>
+            <strong>Attachments welcome</strong>
+            <span>Upload files up to 10 MB as supporting evidence.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form card -->
+      <div class="form-card" id="form-card">
+        <form id="report-form" enctype="multipart/form-data" novalidate>
+
+          <div class="form-group">
+            <label for="report_text">
+              Report Details
+              <span class="label-required">*</span>
+            </label>
+            <textarea
+              id="report_text"
+              name="report_text"
+              rows="14"
+              maxlength="50000"
+              placeholder="Describe the incident in as much detail as possible — who, what, when, where, and how. The more context you provide, the better we can act on your report."
+              required
+            ></textarea>
+            <div class="char-counter"><span id="char-count">0</span> / 50,000 characters</div>
+          </div>
+
+          <div class="form-group">
+            <label for="attachment">Attachment <span class="label-optional">(optional)</span></label>
+            <div class="file-drop-zone" id="drop-zone">
+              <input type="file" id="attachment" name="attachment" class="file-input" />
+              <div class="file-drop-content" id="drop-content">
+                <span class="file-icon">&#128206;</span>
+                <span class="file-drop-text">Drag &amp; drop a file here, or <label for="attachment" class="file-link">browse</label></span>
+                <span class="file-drop-hint">Any file type &mdash; max 10 MB</span>
+              </div>
+              <div class="file-selected hidden" id="file-selected">
+                <span class="file-icon">&#10003;</span>
+                <span id="file-name"></span>
+                <button type="button" class="file-clear" id="file-clear" aria-label="Remove file">&#10005;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <p class="privacy-note">&#128274; This submission is anonymous. No identifying information is collected or stored.</p>
+            <button type="submit" class="btn btn-primary btn-full" id="submit-btn">
+              <span id="btn-label">Submit Report</span>
+              <span id="btn-spinner" class="spinner hidden"></span>
+            </button>
+          </div>
+
+          <div id="error-msg" class="form-error hidden"></div>
+        </form>
+      </div>
+
+      <!-- Success state -->
+      <div id="success-card" class="success-card hidden">
+        <div class="success-icon">&#10003;</div>
+        <h2>Report Submitted</h2>
+        <p>Thank you. Your anonymous report has been received and stored securely. If further action is needed, it will be handled by the appropriate team.</p>
+        <button class="btn btn-ghost" onclick="resetForm()">Submit another report</button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ── FOOTER ─────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="nav-brand">PDG<span>Portal</span></span>
+      <p class="footer-copy">&copy; 2026 PDG Portal &mdash; All submissions are confidential.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ── Character counter ──────────────────────────────────
+    const textarea  = document.getElementById("report_text");
+    const charCount = document.getElementById("char-count");
+
+    textarea.addEventListener("input", () => {
+      const n = textarea.value.length;
+      charCount.textContent = n.toLocaleString();
+      charCount.parentElement.classList.toggle("near-limit", n > 45000);
+    });
+
+    // ── File drop zone ────────────────────────────────────
+    const dropZone    = document.getElementById("drop-zone");
+    const fileInput   = document.getElementById("attachment");
+    const dropContent = document.getElementById("drop-content");
+    const fileSelected = document.getElementById("file-selected");
+    const fileName    = document.getElementById("file-name");
+    const fileClear   = document.getElementById("file-clear");
+
+    function showFile(file) {
+      if (!file) return;
+      fileName.textContent = file.name + " (" + formatBytes(file.size) + ")";
+      dropContent.classList.add("hidden");
+      fileSelected.classList.remove("hidden");
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024)       return bytes + " B";
+      if (bytes < 1048576)    return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / 1048576).toFixed(1) + " MB";
+    }
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files.length) showFile(fileInput.files[0]);
+    });
+
+    fileClear.addEventListener("click", () => {
+      fileInput.value = "";
+      dropContent.classList.remove("hidden");
+      fileSelected.classList.add("hidden");
+    });
+
+    dropZone.addEventListener("dragover", e => {
+      e.preventDefault();
+      dropZone.classList.add("drag-over");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+    dropZone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropZone.classList.remove("drag-over");
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+        showFile(file);
+      }
+    });
+
+    // ── Form submission ───────────────────────────────────
+    const form      = document.getElementById("report-form");
+    const submitBtn = document.getElementById("submit-btn");
+    const btnLabel  = document.getElementById("btn-label");
+    const btnSpinner = document.getElementById("btn-spinner");
+    const errorMsg  = document.getElementById("error-msg");
+    const formCard  = document.getElementById("form-card");
+    const successCard = document.getElementById("success-card");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorMsg.classList.add("hidden");
+
+      if (!textarea.value.trim()) {
+        showError("Please enter a report before submitting.");
+        return;
+      }
+
+      // Loading state
+      btnLabel.textContent = "Submitting…";
+      btnSpinner.classList.remove("hidden");
+      submitBtn.disabled = true;
+
+      try {
+        const data = new FormData(form);
+        const res  = await fetch("/submit", { method: "POST", body: data });
+        const json = await res.json();
+
+        if (json.success) {
+          formCard.classList.add("hidden");
+          successCard.classList.remove("hidden");
+        } else {
+          showError(json.error || "An unexpected error occurred. Please try again.");
+        }
+      } catch (_) {
+        showError("Network error. Please check your connection and try again.");
+      } finally {
+        btnLabel.textContent = "Submit Report";
+        btnSpinner.classList.add("hidden");
+        submitBtn.disabled = false;
+      }
+    });
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.classList.remove("hidden");
+      errorMsg.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function resetForm() {
+      form.reset();
+      charCount.textContent = "0";
+      dropContent.classList.remove("hidden");
+      fileSelected.classList.add("hidden");
+      errorMsg.classList.add("hidden");
+      successCard.classList.add("hidden");
+      formCard.classList.remove("hidden");
+    }
+  </script>
+
+</body>
+</html>
