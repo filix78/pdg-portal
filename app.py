@@ -64,7 +64,7 @@ def send_report_email(
     body = (
         f"A new anonymous report was submitted.\n\n"
         f"Timestamp : {timestamp.strftime('%Y-%m-%d %H:%M:%S')} UTC\n"
-        f"Source IP : {source_ip}\n"
+#        f"Source IP : {source_ip}\n"
         f"{'-' * 60}\n\n"
         f"{report_text}\n"
     )
